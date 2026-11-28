@@ -981,18 +981,19 @@ export type ChangeNote = { title: string; because: string };
 /** Every difference between two versions, with the reason the crowd gave for it. */
 export function explainChange(frame: Frame, people: Persona[], a: Genome, b: Genome): ChangeNote[] {
   const fa = funnelOf(crowdStates(frame, people, a));
-  const left = Math.max(1, fa.looked - fa.bought);
+  // of the people who have the problem and still walked away
+  const left = Math.max(1, fa.price + fa.trust + fa.effort);
   const notes: ChangeNote[] = [];
   if (a.model !== b.model) notes.push({ title: `New way to pay: ${PAY_PLAIN[b.model]}`, because: PAY_BECAUSE[b.model] });
   if (a.price !== b.price) {
     notes.push(
       b.price < a.price
-        ? { title: `Price cut from ${money(frame, a.price)} to ${money(frame, b.price)}`, because: `${pc(fa.price / left)} of the people who looked and walked away said it cost too much.` }
+        ? { title: `Price cut from ${money(frame, a.price)} to ${money(frame, b.price)}`, because: `${pc(fa.price / left)} of the people who wanted it but walked away said it cost too much.` }
         : { title: `Price raised from ${money(frame, a.price)} to ${money(frame, b.price)}`, because: "Hardly anyone was leaving over price, so there was room to charge more." },
     );
   }
   for (const k of b.perks) {
-    if (!a.perks.includes(k)) notes.push({ title: `Added ${PERK_PLAIN[k]}`, because: `${pc(fa.trust / left)} of the people who walked away did not trust a new name.` });
+    if (!a.perks.includes(k)) notes.push({ title: `Added ${PERK_PLAIN[k]}`, because: `${pc(fa.trust / left)} of the people who wanted it but walked away did not trust a new name.` });
   }
   for (const k of a.perks) {
     if (!b.perks.includes(k)) notes.push({ title: `Dropped ${PERK_PLAIN[k]}`, because: "It cost more than the extra customers it won." });
@@ -1172,16 +1173,29 @@ export function searchIdea(frame: Frame, people: Persona[], first: Genome): Sear
   }
   const best = bestG === first ? start : measure(bestG);
 
-  // Explain the result as a walk from the first guess to the best version,
-  // taking at each step whichever single change helps most.
+  const path = pathBetween(frame, people, first, best.g);
+  return { start, best: path.length ? path[path.length - 1].version : start, tested, grid, path };
+}
+
+/** One version, measured in full. */
+export function measureVersion(frame: Frame, people: Persona[], g: Genome): Version {
+  const score = soloScore(frame, people, g).score;
+  return { g, score, value: netSales(frame, g, score), buyers: score.buyers };
+}
+
+/**
+ * Explain the gap between two versions as a walk from one to the other,
+ * taking at each step whichever single change helps most.
+ */
+export function pathBetween(frame: Frame, people: Persona[], from: Genome, to: Genome): PathStep[] {
   const path: PathStep[] = [];
-  let here = start;
-  const todo = new Set((["model", "price", "channel", "focus"] as const).filter((k) => first[k] !== best.g[k]));
+  let here = measureVersion(frame, people, from);
+  const todo = new Set((["model", "price", "channel", "focus"] as const).filter((k) => from[k] !== to[k]));
   while (todo.size) {
     let pickKey: "model" | "price" | "channel" | "focus" | null = null;
     let pickVersion: Version | null = null;
     for (const k of todo) {
-      const v = measure({ ...here.g, id: `p${path.length}${k}`, [k]: best.g[k] });
+      const v = measureVersion(frame, people, { ...here.g, id: `p${path.length}${k}`, [k]: to[k] });
       if (!pickVersion || v.value > pickVersion.value) {
         pickVersion = v;
         pickKey = k;
@@ -1192,6 +1206,60 @@ export function searchIdea(frame: Frame, people: Persona[], first: Genome): Sear
     here = pickVersion;
     todo.delete(pickKey);
   }
+  return path;
+}
 
-  return { start, best: path.length ? path[path.length - 1].version : start, tested, grid, path };
+export type Lever = "price" | "model" | "channel" | "focus";
+export type Choice = { lever: Lever; genome: Genome; title: string; buyers: number; value: number };
+export type { Audience };
+
+const PAY_ACTION: Record<PricingModel, string> = {
+  solo: "Charge one person up front",
+  split: "Let the group split the cost",
+  freemium: "Make it free to start",
+  success: "Charge only if it works",
+};
+
+export const LEVER_NAME: Record<Lever, string> = { price: "Price", model: "How people pay", channel: "Where it is advertised", focus: "Who it is for" };
+
+/**
+ * The founder's next move. For each thing they could change, the single
+ * change that would help most, tested on the whole crowd. A lever that is
+ * already at its best is left out.
+ */
+export function choicesFor(frame: Frame, people: Persona[], audience: Audience, g: Genome): Choice[] {
+  const crowd = people.length;
+  const now = quickTest(frame, audience, crowd, g).value;
+  const out: Choice[] = [];
+  const consider = (lever: Lever, candidates: Genome[], title: (c: Genome) => string) => {
+    let best: Choice | null = null;
+    for (const c of candidates) {
+      const r = quickTest(frame, audience, crowd, c);
+      if (!best || r.value > best.value) best = { lever, genome: c, title: title(c), buyers: r.buyers, value: r.value };
+    }
+    if (best && best.value > now + 1e-6) out.push(best);
+  };
+  consider(
+    "price",
+    frame.ladder.filter((p) => p !== g.price).map((price) => ({ ...g, price })),
+    (c) => `${c.price < g.price ? "Cut" : "Raise"} the price to ${money(frame, c.price)}`,
+  );
+  consider(
+    "model",
+    modelsFor(frame.pains[g.pain])
+      .filter((m) => m !== g.model)
+      .map((model) => ({ ...g, model })),
+    (c) => PAY_ACTION[c.model],
+  );
+  consider(
+    "channel",
+    frame.channels.map((_, i) => i).filter((i) => i !== g.channel).map((channel) => ({ ...g, channel })),
+    (c) => `Advertise through ${frame.channels[c.channel].name.toLowerCase()}`,
+  );
+  consider(
+    "focus",
+    [-1, ...frame.segments.map((_, i) => i)].filter((f) => f !== g.focus).map((focus) => ({ ...g, focus })),
+    (c) => (c.focus >= 0 ? `Aim it at ${frame.segments[c.focus].name.toLowerCase()}` : "Aim it at everyone"),
+  );
+  return out;
 }

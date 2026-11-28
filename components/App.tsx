@@ -108,7 +108,15 @@ export default function App() {
     [runIdea, urlOf],
   );
 
-  if (!people.length) return <div className="shell" aria-busy="true" />;
+  // The crowd takes a moment to build; say so instead of showing a blank screen.
+  if (!people.length) {
+    return (
+      <div className="shell loading" aria-busy="true">
+        <div className="wordmark">Cambrian</div>
+        <p>Building {frame.size.toLocaleString("en-GB")} simulated customers</p>
+      </div>
+    );
+  }
 
   // A run carries its own bar, with the steps in it, so there is only ever one strip of chrome.
   if (view.name === "run") {

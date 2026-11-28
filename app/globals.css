@@ -1396,10 +1396,7 @@ button:disabled {
   font-weight: 700;
   font-size: 13px;
 }
-.stage[data-step="1"] .group-label span {
-  color: var(--text);
-  font-weight: 600;
-}
+
 
 /* The panel says one thing per step. */
 .panel-scroll {
@@ -1692,6 +1689,202 @@ details.hood p {
   }
 }
 
+/* ------------------------------------------------------ decisions
+   Every step asks one question. These are the answers you can click. */
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--faint);
+}
+.go kbd {
+  border-color: rgba(36, 26, 0, 0.35);
+  color: var(--lamp-ink);
+  margin-right: 8px;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--raise);
+  transition:
+    border-color 0.12s,
+    background-color 0.12s,
+    transform 0.12s;
+}
+.choice:hover {
+  border-color: var(--lamp);
+  background: #1e2859;
+  transform: translateX(3px);
+}
+.choice:hover kbd {
+  border-color: var(--lamp);
+  color: var(--lamp);
+}
+.choice kbd {
+  grid-row: 1 / span 2;
+}
+.choice span {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.choice b {
+  grid-column: 2;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0 18px;
+}
+.choice.price {
+  grid-template-columns: 22px 1fr;
+  padding: 22px 18px;
+}
+.choice.price kbd {
+  grid-row: auto;
+}
+.choice.price b {
+  font-stretch: 106%;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+.choice.price:hover {
+  transform: translateY(-2px);
+}
+.lede b {
+  color: var(--lamp);
+  font-weight: 800;
+}
+
+.moves {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+  animation: rise 0.4s ease-out;
+}
+.moves b {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.moves em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--lamp);
+  white-space: nowrap;
+}
+.moves em[data-up="false"] {
+  color: var(--coral);
+}
+.moves span {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--faint);
+  margin-top: 2px;
+}
+
+/* Step one puts the idea itself on the stage, in words. */
+.stage-idea {
+  position: absolute;
+  left: 7%;
+  right: 12%;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  animation: rise 0.5s ease-out;
+}
+.stage-idea .huge {
+  font-size: clamp(56px, 7vw, 104px);
+}
+.stage-idea p {
+  margin-top: 22px;
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1.3;
+  max-width: 26ch;
+}
+.stage-idea blockquote {
+  margin-top: 26px;
+  padding-left: 16px;
+  border-left: 3px solid var(--lamp);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.4;
+  color: var(--dim);
+  max-width: 40ch;
+}
+
+.call-intro {
+  padding: 16px 16px 4px;
+  color: var(--dim);
+  font-size: 15px;
+}
+.call-foot {
+  padding-top: 12px;
+  align-items: center;
+}
+.call-foot .wave {
+  margin: 6px auto;
+}
+.try {
+  margin-top: 18px;
+}
+.panel-foot .go {
+  padding: 14px 24px;
+  font-size: 16px;
+}
+.city-head .go {
+  margin-left: auto;
+}
+
+.shell.loading {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--dim);
+  font-size: 17px;
+}
+.shell.loading .wordmark {
+  font-size: 34px;
+  color: var(--text);
+}
+.shell.loading p {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
 /* ------------------------------------------------------------ storefront
    Every forged business renders through this one template, with its own
    palette supplied as custom properties. It is its own place, not a screen
@@ -1960,4 +2153,5 @@ textarea.shop-input {
   pointer-events: auto;
   margin: 0 20px 18px auto;
 }
+
 

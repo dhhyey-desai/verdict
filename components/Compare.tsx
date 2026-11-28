@@ -127,7 +127,7 @@ export default function Compare({ frame, people, ideas, getSearch, onOpen, onHom
                 </div>
                 <div>
                   <button className="ghost small-btn" onClick={() => onOpen(idea, 0)}>
-                    Watch it run
+                    Open it
                   </button>
                 </div>
               </>

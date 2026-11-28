@@ -6,15 +6,16 @@ Cambrian takes a business idea and tests it on 21,800 simulated customers, one f
 
 Built at Entrepreneurs Durham Build Day 2, 28 November 2026.
 
-## The seven steps
+## Six decisions
 
-1. **The idea.** An idea as its founder first describes it: the problem, the price, how people pay, where it is advertised, who it is for.
-2. **The customers.** 21,800 simulated students, one for every student in Durham, each with their own budget, housemates and worries.
-3. **First test.** Everyone is offered the idea as described. You see who buys, who walks away, and why.
-4. **Improve.** Every version of the idea is tested on the same crowd: 13 prices, 4 ways to pay, 5 places to advertise, 7 audiences, 1,820 versions in all. The winner is explained as the shortest list of changes from the first guess.
-5. **Build.** The winning version becomes a working business: a website, the product itself, a price, and an assistant that answers questions.
-6. **Launch.** A simulated first week. The business reports by voice, tests its own changes on the crowd, and asks before it changes the live site.
-7. **Go global.** The same idea is tested again on a local crowd in each new city, with a local price and a local-language site.
+You make the calls. All 21,800 simulated customers answer each one.
+
+1. **Price it.** Pick an idea and say what you would charge.
+2. **Test and fix.** Everyone is offered it. You see how many would pay and why the rest walked away, then choose what to change: the price, how people pay, where it is advertised, or who it is for. The crowd answers each change at once.
+3. **Try every version.** Cambrian tests all 1,820 versions of the idea on every person and shows its best next to yours, with the reasons for each difference. Some ideas are not worth building, and it says so.
+4. **Build it.** The chosen version becomes a working business: a website, the product itself, a price, and an assistant that answers questions.
+5. **Run it.** A simulated first week. The business reports by voice, tests its own changes on the crowd, and asks you before it changes the live site.
+6. **Go global.** Pick a city. The idea is tested again on 6,000 simulated locals, with a local price and a local-language site.
 
 ## Run it
 
@@ -30,7 +31,7 @@ npm run build
 npm start
 ```
 
-Keys: right and left arrows move between steps, space bar toggles auto-play. Add `&manual=1` to a link to start with auto-play off.
+Keys: 1 to 4 pick an option, right and left arrows move between steps. Add `?crowd=5000` to the link to run a smaller crowd on a slow laptop.
 
 ## What is real, and what was prepared
 
