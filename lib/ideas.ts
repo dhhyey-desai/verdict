@@ -100,7 +100,9 @@ export function verdictOf(frame: Frame, people: Persona[], idea: Idea, found: Se
   const sales = Math.max(0, acrossMarket(frame, found.best.value));
   const symbol = frame.currency.symbol;
   if (sales >= 1000) {
-    const reason = `About ${buyers.toLocaleString("en-GB")} customers and ${money(frame, sales)} in sales across ${frame.place.split(",")[0]} from one push.`;
+    // With one simulated person per real one, these are counts, not estimates scaled up.
+    const about = people.length === frame.size ? "" : "About ";
+    const reason = `${about}${buyers.toLocaleString("en-GB")} customers and ${money(frame, sales)} in sales across ${frame.place.split(",")[0]} from one push.`;
     return { call: "build", title: "Worth building", reason, short: reason, buyers, sales };
   }
   const pain = frame.pains.findIndex((p) => p.id === idea.pain);

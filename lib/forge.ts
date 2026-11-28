@@ -44,7 +44,7 @@ function genericSpec(frame: Frame, g: Genome): Spec {
     points: [
       { title: form.name, body: `${g.name} ${form.does}.` },
       { title: "Better than the workaround", body: `Most people cope like this: ${pain.workaround.toLowerCase()}. This replaces that.` },
-      { title: "Priced by its customers", body: "The price and terms were chosen by testing them on two thousand simulated customers before launch." },
+      { title: "Priced by its customers", body: "The price and terms were chosen by testing them on thousands of simulated customers before launch." },
     ],
     faq: [
       { q: "What does it actually do?", a: `It ${form.does}. You describe your situation and get something you can use straight away.` },

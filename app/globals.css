@@ -1403,7 +1403,7 @@ button:disabled {
 
 /* The panel says one thing per step. */
 .panel-scroll {
-  padding: 34px 34px 20px;
+  padding: 28px 34px 18px;
 }
 .panel-foot {
   padding: 16px 34px 22px;
@@ -1501,7 +1501,7 @@ details.hood p {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 16px;
 }
 .jump .big {
   font-size: 64px;
@@ -1517,7 +1517,7 @@ details.hood p {
   color: var(--dim);
 }
 .changes {
-  margin-top: 22px;
+  margin-top: 16px;
   gap: 8px;
 }
 .changes li {

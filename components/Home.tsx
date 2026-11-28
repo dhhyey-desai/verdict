@@ -51,8 +51,11 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
     <section className="home">
       <div className="hero">
         <div className="hero-text">
-          <h1 className="display">Test a business idea on 2,000 customers before you build it.</h1>
-          <p className="lede wide">Cambrian shows your idea to a crowd of simulated customers, fixes what puts them off, then builds the business and runs it.</p>
+          <h1 className="display">One sentence in. A running business out.</h1>
+          <p className="lede wide">
+            Cambrian tests your idea on {people.length.toLocaleString("en-GB")} simulated customers, one for every student in {place}. It fixes what puts them off, then builds the
+            business, launches it and runs it.
+          </p>
           <ol className="how">
             {STEPS.map((name, i) => (
               <li key={name}>

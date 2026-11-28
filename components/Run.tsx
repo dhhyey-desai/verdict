@@ -157,7 +157,14 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
   // A group's label only carries a number when the number says something.
   const groups = frame.segments.map((s, i) => ({
     name: s.name,
-    note: step === 1 ? (phase ? `${groupCounts.hurt[i]} of ${groupCounts.total[i]}` : undefined) : step >= 2 && boughtByGroup[i] > 0 ? `${boughtByGroup[i]} would pay` : undefined,
+    note:
+      step === 1
+        ? phase
+          ? `${groupCounts.hurt[i].toLocaleString("en-GB")} of ${groupCounts.total[i].toLocaleString("en-GB")}`
+          : undefined
+        : step >= 2 && boughtByGroup[i] > 0
+          ? `${boughtByGroup[i].toLocaleString("en-GB")} would pay`
+          : undefined,
   }));
 
   const card = (i: number) => {
@@ -315,11 +322,16 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
 
   // ------------------------------------------------------------------- launch week
 
-  const { base, experiments } = useMemo(() => proposeExperiments(frame, cohort, liveG), [frame, cohort, liveG]);
+  // The launch-week tests are only worked out once the business exists.
+  const launching = step >= 4;
+  const { base, experiments } = useMemo(
+    () => (launching ? proposeExperiments(frame, cohort, liveG) : { base: searched.best.score, experiments: [] as Experiment[] }),
+    [launching, frame, cohort, liveG, searched],
+  );
   const week = useMemo(() => launchWeek(frame, base), [frame, base]);
   const bestExp: Experiment | undefined = experiments[0] && experiments[0].uplift > 0.005 ? experiments[0] : undefined;
-  const cohortFunnel = useMemo(() => funnelOf(crowdStates(frame, cohort, liveG)), [frame, cohort, liveG]);
-  const objection = cohortFunnel.price >= cohortFunnel.trust ? "it costs too much" : "they don't trust a new name yet";
+  const cohortFunnel = useMemo(() => (launching ? funnelOf(crowdStates(frame, cohort, liveG)) : null), [launching, frame, cohort, liveG]);
+  const objection = !cohortFunnel || cohortFunnel.price >= cohortFunnel.trust ? "it costs too much" : "they don't trust a new name yet";
 
   useEffect(() => {
     logEnd.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -516,7 +528,7 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
     title = "Testing every version";
     body = (
       <>
-        <p className="lede">Same idea, every price, every way to pay, every audience, every place to advertise. Each version is shown to all 2,000 people.</p>
+        <p className="lede">Same idea, every price, every way to pay, every audience, every place to advertise. Each version is shown to all {people.length.toLocaleString("en-GB")} people.</p>
         <div className="stat">
           <div className="big">
             <CountUp value={Math.round(reveal * searched.tested)} />
@@ -561,7 +573,7 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
             <CountUp value={shownVersion.buyers} />
           </span>
           <span className="jump-what">
-            buyers out of 2,000
+            buyers out of {people.length.toLocaleString("en-GB")}
             <br />
             {searched.tested.toLocaleString("en-GB")} versions tested
           </span>
@@ -798,7 +810,7 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
       : step === 2 || step === 3
         ? { n: funnel.bought, label: `of ${people.length.toLocaleString("en-GB")} would pay` }
         : null;
-  const note = step === 0 ? `${people.length.toLocaleString("en-GB")} people, waiting to hear about it.` : step === 1 && phase === 0 ? "Each dot is one person, grouped by who they are." : step === 5 ? "Launch week. Each light is a paying customer." : null;
+  const note = step === 0 ? `${people.length.toLocaleString("en-GB")} people, waiting to hear about it.` : step === 1 && phase === 0 ? "Each dot is one person, grouped by who they are." : step === 5 ? "Everyone who would pay once they hear of it. Week one reaches about a third of them." : null;
 
   return (
     <div className="run">

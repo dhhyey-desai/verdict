@@ -70,7 +70,7 @@ export function About() {
       {open ? (
         <div className="about" role="dialog" aria-label="What is real in this demo">
           <b>Worked out live, every time</b>
-          <p>The 2,000 people. Every decision each of them makes. All 1,820 versions of each idea. The launch-week tests. The re-test in each city.</p>
+          <p>Every simulated person, and every decision each of them makes. All 1,820 versions of each idea. The launch-week tests. The re-test in each city.</p>
           <b>Prepared in advance</b>
           <p>The estimates behind the Durham crowd. The website words for these five ideas. The example result each product returns.</p>
           <b>With a language model connected</b>

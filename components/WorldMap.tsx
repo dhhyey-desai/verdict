@@ -66,7 +66,8 @@ export default function WorldMap({ cities, status, focus }: { cities: City[]; st
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !size.w || !size.h) return;
+    // Wait for a real size: a stage a few pixels tall would give the dots a negative radius.
+    if (!canvas || !size.w || !size.h || at.cell <= 1) return;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = size.w * dpr;
     canvas.height = size.h * dpr;

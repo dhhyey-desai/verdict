@@ -5,6 +5,7 @@ import { DURHAM } from "@/lib/cassette";
 import { IDEAS, type Idea, ideaGenome } from "@/lib/ideas";
 import { hashStr } from "@/lib/rng";
 import { type Searched, buildPopulation, crowdStates, launchCohort, searchIdea } from "@/lib/sim";
+import type { Frame, Persona } from "@/lib/types";
 import Compare from "./Compare";
 import Home from "./Home";
 import { About } from "./parts";
@@ -12,7 +13,18 @@ import Run from "./Run";
 
 type View = { name: "home" } | { name: "compare" } | { name: "run"; idea: Idea; step: number };
 
-const POPULATION = 2000;
+// Crowds are built once and kept outside React, so nothing ever builds one twice.
+const crowds = new Map<string, { people: Persona[]; cohort: Persona[] }>();
+function crowdFor(frame: Frame, size: number) {
+  const key = `${frame.id}:${size}`;
+  let crowd = crowds.get(key);
+  if (!crowd) {
+    const people = buildPopulation(frame, size, hashStr(frame.id));
+    crowd = { people, cohort: launchCohort(people) };
+    crowds.set(key, crowd);
+  }
+  return crowd;
+}
 
 function readUrl(): View {
   const q = new URLSearchParams(window.location.search);
@@ -21,24 +33,24 @@ function readUrl(): View {
   return q.get("view") === "compare" ? { name: "compare" } : { name: "home" };
 }
 
-const urlOf = (v: View) => (v.name === "run" ? `?idea=${v.idea.id}&step=${v.step + 1}` : v.name === "compare" ? "?view=compare" : window.location.pathname);
-
 export default function App() {
   const frame = DURHAM;
-  const [mounted, setMounted] = useState(false);
   const [view, setView] = useState<View>({ name: "home" });
+  // One simulated person for every person in the market, so no result has to be scaled up.
+  // `?crowd=5000` in the link runs a smaller crowd, for a slow laptop.
+  const [size, setSize] = useState(0);
   const [preview, setPreview] = useState<Uint8Array | null>(null);
   const cache = useRef(new Map<string, Searched>());
 
-  const people = useMemo(() => buildPopulation(frame, POPULATION, hashStr(frame.id)), [frame]);
-  const cohort = useMemo(() => launchCohort(people), [people]);
+  const { people, cohort } = useMemo(() => (size ? crowdFor(frame, size) : { people: [], cohort: [] }), [frame, size]);
 
   const getSearch = useCallback(
     (idea: Idea) => {
-      let found = cache.current.get(idea.id);
+      const key = `${idea.id}:${people.length}`;
+      let found = cache.current.get(key);
       if (!found) {
         found = searchIdea(frame, people, ideaGenome(frame, idea));
-        cache.current.set(idea.id, found);
+        cache.current.set(key, found);
       }
       return found;
     },
@@ -46,38 +58,57 @@ export default function App() {
   );
 
   useEffect(() => {
+    const asked = Number(new URLSearchParams(window.location.search).get("crowd"));
+    setSize(asked >= 500 && asked <= frame.size ? Math.round(asked) : frame.size);
     setView(readUrl());
-    setMounted(true);
     const onPop = () => setView(readUrl());
     window.addEventListener("popstate", onPop);
-    // Once the page is on screen, work out the opening picture, then test the
-    // other ideas one at a time in the gaps so that opening any of them is instant.
+    return () => window.removeEventListener("popstate", onPop);
+  }, [frame]);
+
+  // Once the page is on screen, work out the opening picture, then test the
+  // other ideas one at a time in the gaps so that opening any of them is instant.
+  useEffect(() => {
+    if (!people.length) return;
     let n = 0;
     let t = setTimeout(function warm() {
       const found = getSearch(IDEAS[n]);
       if (n === 0) setPreview(crowdStates(frame, people, found.best.g));
-      if (++n < IDEAS.length) t = setTimeout(warm, 350);
-    }, 300);
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      clearTimeout(t);
-    };
+      if (++n < IDEAS.length) t = setTimeout(warm, 250);
+    }, 200);
+    return () => clearTimeout(t);
   }, [frame, people, getSearch]);
 
-  const open = useCallback((v: View) => {
-    window.history.pushState(null, "", urlOf(v));
-    setView(v);
+  // Links keep the crowd size and the clicker setting, so a refresh mid-demo changes nothing.
+  const urlOf = useCallback((v: View) => {
+    const keep = new URLSearchParams(window.location.search);
+    const q = new URLSearchParams();
+    if (v.name === "run") {
+      q.set("idea", v.idea.id);
+      q.set("step", String(v.step + 1));
+    } else if (v.name === "compare") q.set("view", "compare");
+    for (const k of ["crowd", "manual"]) if (keep.has(k)) q.set(k, keep.get(k) ?? "");
+    const text = q.toString();
+    return text ? `?${text}` : window.location.pathname;
   }, []);
+
+  const open = useCallback(
+    (v: View) => {
+      window.history.pushState(null, "", urlOf(v));
+      setView(v);
+    },
+    [urlOf],
+  );
 
   const runIdea = view.name === "run" ? view.idea : null;
   const onStep = useCallback(
     (step: number) => {
-      if (runIdea) window.history.replaceState(null, "", `?idea=${runIdea.id}&step=${step + 1}`);
+      if (runIdea) window.history.replaceState(null, "", urlOf({ name: "run", idea: runIdea, step }));
     },
-    [runIdea],
+    [runIdea, urlOf],
   );
 
-  if (!mounted) return <div className="shell" aria-busy="true" />;
+  if (!people.length) return <div className="shell" aria-busy="true" />;
 
   // A run carries its own bar, with the steps in it, so there is only ever one strip of chrome.
   if (view.name === "run") {

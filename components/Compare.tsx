@@ -57,7 +57,9 @@ export default function Compare({ frame, people, ideas, getSearch, onOpen, onHom
             {worth} of {ideas.length} are worth building
           </>
         ) : (
-          <>Testing {ideas.length} ideas on the same 2,000 customers</>
+          <>
+            Testing {ideas.length} ideas on the same {people.length.toLocaleString("en-GB")} customers
+          </>
         )}
       </h1>
       <p className="lede wide">Each idea starts as its founder described it. Cambrian tests every version and keeps the one customers choose. Some ideas should not be built at all, and it is cheaper to find that out here.</p>
@@ -136,7 +138,7 @@ export default function Compare({ frame, people, ideas, getSearch, onOpen, onHom
         ))}
       </div>
       <p className="small">
-        Buyers are out of the 2,000 simulated students. Sales are what the best version would take if every student in {place} were offered it once. Simulated numbers rank
+        Buyers are out of {people.length.toLocaleString("en-GB")} simulated students, one for every student in {place}. Sales are what the best version takes from one push. Simulated numbers rank
         ideas; they do not promise revenue.
       </p>
       <button className="ghost" style={{ marginTop: 18 }} onClick={onHome}>

@@ -1031,10 +1031,111 @@ export type Searched = {
 };
 
 /**
- * Test every version of one idea. The idea itself never changes; what
- * changes is what a founder could change on a Monday morning: the price, how
- * people pay, where it is advertised, and who the pitch is written for.
- * Trust-builders (guarantees, free trials) are left for after launch.
+ * One idea's whole audience, laid out flat. Who stops to look at a concept,
+ * and how each of them feels about it, never changes between versions, so it
+ * is worked out once. That is what makes it affordable to test every version
+ * on every person: the inner loop is arithmetic over a few thousand numbers.
+ */
+type Audience = {
+  n: number;
+  need: Float64Array;
+  effort: Float64Array;
+  stay: Float64Array;
+  budget: Float64Array;
+  priceW: Float64Array;
+  scep: Float64Array;
+  group: Float64Array;
+  mood: Float64Array;
+  seg: Int16Array;
+  /** one bit per channel that reaches this person */
+  reach: Uint8Array;
+  /** how many people in the whole crowd each channel reaches */
+  reached: number[];
+};
+
+function prepareAudience(frame: Frame, people: Persona[], first: Genome): Audience {
+  const concept = conceptOf(first);
+  const form = frame.forms[first.form];
+  const fit = form.fit[frame.pains[first.pain].id] ?? 0.3;
+  const fit2 = first.pain2 >= 0 ? (form.fit[frame.pains[first.pain2].id] ?? 0.3) : 0;
+  const who: number[] = [];
+  const reached = frame.channels.map(() => 0);
+  for (let i = 0; i < people.length; i++) {
+    const p = people[i];
+    for (let c = 0; c < reached.length; c++) if (p.reach[c]) reached[c]++;
+    if (looks(p.id, concept)) who.push(i);
+  }
+  const n = who.length;
+  const a: Audience = {
+    n,
+    need: new Float64Array(n),
+    effort: new Float64Array(n),
+    stay: new Float64Array(n),
+    budget: new Float64Array(n),
+    priceW: new Float64Array(n),
+    scep: new Float64Array(n),
+    group: new Float64Array(n),
+    mood: new Float64Array(n),
+    seg: new Int16Array(n),
+    reach: new Uint8Array(n),
+    reached,
+  };
+  for (let j = 0; j < n; j++) {
+    const p = people[who[j]];
+    let need = p.pains[first.pain] * fit;
+    if (first.pain2 >= 0) need += 0.3 * p.pains[first.pain2] * fit2;
+    a.need[j] = need;
+    a.effort[j] = form.effort * (1 - p.tech) * 0.8;
+    a.stay[j] = 0.95 + 0.55 * p.diy;
+    a.budget[j] = p.budget;
+    a.priceW[j] = 0.5 + p.priceSens;
+    a.scep[j] = p.scepticism;
+    a.group[j] = Math.max(1, p.group);
+    a.mood[j] = taste(p.id, concept);
+    a.seg[j] = p.seg;
+    let bits = 0;
+    for (let c = 0; c < reached.length; c++) if (p.reach[c]) bits |= 1 << c;
+    a.reach[j] = bits;
+  }
+  return a;
+}
+
+/** One version against the whole crowd. The same sums as `appraise` and `soloScore`, without the bookkeeping. */
+export function quickTest(frame: Frame, a: Audience, crowd: number, g: Pick<Genome, "model" | "price" | "channel" | "focus" | "perks">): { value: number; buyers: number } {
+  const bit = 1 << g.channel;
+  let confidence = 0.3 + (g.model === "success" ? 0.15 : 0) + (g.model === "freemium" ? 0.12 : 0);
+  for (const k of g.perks) confidence += PERK_TRUST[k];
+  const calm = 1 - Math.min(1, confidence);
+  const split = g.model === "split";
+  let buyers = 0;
+  let revenue = 0;
+  for (let j = 0; j < a.n; j++) {
+    if (!(a.reach[j] & bit)) continue;
+    let need = a.need[j];
+    if (g.focus >= 0) need *= g.focus === a.seg[j] ? 1.22 : 0.72;
+    const pays = split ? g.price / a.group[j] : g.price;
+    let felt = pays;
+    if (g.model === "freemium") felt = pays * 0.55;
+    if (g.model === "success") felt = pays * 0.5;
+    const price = a.priceW[j] * (felt / a.budget[j]) * PRICE_WEIGHT;
+    const u = 3 * need - price - a.scep[j] * calm * 1.1 - a.effort[j] + a.mood[j];
+    if (u > a.stay[j] && pays <= a.budget[j] * 0.4) {
+      buyers++;
+      revenue += realised(g as Genome, pays);
+    }
+  }
+  const value = (revenue / crowd) * 1000 - frame.channels[g.channel].cost * (a.reached[g.channel] / crowd) * 1000 * 0.2;
+  return { value, buyers };
+}
+
+export const audienceFor = prepareAudience;
+
+/**
+ * Test every version of one idea on every person. The idea itself never
+ * changes; what changes is what a founder could change on a Monday morning:
+ * the price, how people pay, where it is advertised, and who the pitch is
+ * written for. Trust-builders (guarantees, free trials) are left for after
+ * launch.
  */
 export function searchIdea(frame: Frame, people: Persona[], first: Genome): Searched {
   const models = modelsFor(frame.pains[first.pain]);
@@ -1044,8 +1145,10 @@ export function searchIdea(frame: Frame, people: Persona[], first: Genome): Sear
     return { g, score, value: netSales(frame, g, score), buyers: score.buyers };
   };
 
+  const audience = prepareAudience(frame, people, first);
   const start = measure(first);
-  let best = start;
+  let bestG = first;
+  let bestValue = start.value;
   let tested = 0;
   const grid: Searched["grid"] = [];
   for (const model of models) {
@@ -1054,15 +1157,20 @@ export function searchIdea(frame: Frame, people: Persona[], first: Genome): Sear
       let top = -Infinity;
       for (let channel = 0; channel < frame.channels.length; channel++) {
         for (const focus of focuses) {
-          const v = measure({ ...first, id: `v${++tested}`, model, price, channel, focus });
-          if (v.value > top) top = v.value;
-          if (v.value > best.value) best = v;
+          tested++;
+          const v = quickTest(frame, audience, people.length, { model, price, channel, focus, perks: first.perks }).value;
+          if (v > top) top = v;
+          if (v > bestValue + 1e-9) {
+            bestValue = v;
+            bestG = { ...first, id: `v${tested}`, model, price, channel, focus };
+          }
         }
       }
       cells.push({ price, value: top });
     }
     grid.push({ model, cells });
   }
+  const best = bestG === first ? start : measure(bestG);
 
   // Explain the result as a walk from the first guess to the best version,
   // taking at each step whichever single change helps most.

@@ -43,7 +43,7 @@ export type Localisation = {
 
 export function localise(home: Frame, city: City, concept: Genome, seed: number): Localisation {
   const frame = localFrame(home, city);
-  const people = buildPopulation(frame, 1400, seed);
+  const people = buildPopulation(frame, 6000, seed);
   const converted = concept.price * city.fx;
   const start = city.ladder.reduce((a, b) => (Math.abs(b - converted) < Math.abs(a - converted) ? b : a));
   const found = searchIdea(frame, people, { ...concept, price: start });

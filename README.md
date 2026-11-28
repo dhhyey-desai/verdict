@@ -1,15 +1,15 @@
 # Cambrian
 
-Test a business idea on 2,000 simulated customers before you build it. Then build it.
+One sentence in. A running business out.
 
-Cambrian takes a business idea, shows it to a crowd of simulated customers, finds the version of the idea they actually choose, builds that version into a working business, runs it, and relaunches it in other cities.
+Cambrian takes a business idea and tests it on 21,800 simulated customers, one for every student in Durham. It finds the version of the idea they actually choose, builds that version into a working business, launches it, runs it, and relaunches it in other cities.
 
 Built at Entrepreneurs Durham Build Day 2, 28 November 2026.
 
 ## The seven steps
 
 1. **The idea.** An idea as its founder first describes it: the problem, the price, how people pay, where it is advertised, who it is for.
-2. **The customers.** 2,000 simulated students in Durham, each with their own budget, housemates and worries.
+2. **The customers.** 21,800 simulated students, one for every student in Durham, each with their own budget, housemates and worries.
 3. **First test.** Everyone is offered the idea as described. You see who buys, who walks away, and why.
 4. **Improve.** Every version of the idea is tested on the same crowd: 13 prices, 4 ways to pay, 5 places to advertise, 7 audiences, 1,820 versions in all. The winner is explained as the shortest list of changes from the first guess.
 5. **Build.** The winning version becomes a working business: a website, the product itself, a price, and an assistant that answers questions.
@@ -36,8 +36,8 @@ Keys: right and left arrows move between steps, space bar toggles auto-play. Add
 
 Worked out live, every time:
 
-- The 2,000 people, and every decision each of them makes (`lib/sim.ts`).
-- All 1,820 versions of each idea (`searchIdea` in `lib/sim.ts`).
+- All 21,800 people, and every decision each of them makes (`lib/sim.ts`).
+- All 1,820 versions of each idea, each tested on every person (`searchIdea` in `lib/sim.ts`).
 - The launch-week experiments, and the re-test in each city (`lib/global.ts`).
 - One engine that renders any business from a description (`components/Storefront.tsx`).
 
