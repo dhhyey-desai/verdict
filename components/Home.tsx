@@ -28,6 +28,8 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
   const [hint, setHint] = useState<string | null>(null);
   const [lit, setLit] = useState(false);
   const typing = useRef<ReturnType<typeof setInterval> | null>(null);
+  const touched = useRef(false);
+  const box = useRef<HTMLTextAreaElement>(null);
   const place = frame.place.split(",")[0];
 
   // The opening picture: the crowd, with the lights coming on and going off.
@@ -41,7 +43,36 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
     };
   }, [preview]);
 
-  useEffect(() => () => void (typing.current && clearInterval(typing.current)), []);
+  const stopTyping = () => {
+    if (typing.current) clearInterval(typing.current);
+    typing.current = null;
+  };
+
+  /** An idea written into the box, the way a founder would type it. */
+  const typeIn = (idea: Idea) => {
+    stopTyping();
+    setPicked(idea);
+    setHint(null);
+    box.current?.focus();
+    let n = 0;
+    typing.current = setInterval(() => {
+      n = Math.min(idea.line.length, n + 2);
+      setText(idea.line.slice(0, n));
+      if (n >= idea.line.length) stopTyping();
+    }, 16);
+  };
+
+  // Nobody should face an empty box: the page opens with an idea already being written.
+  useEffect(() => {
+    const start = setTimeout(() => {
+      if (!touched.current) typeIn(ideas[0]);
+    }, 450);
+    return () => {
+      clearTimeout(start);
+      stopTyping();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const look = useCallback(
     (i: number): Look => {
@@ -56,37 +87,25 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
     [people, preview, lit],
   );
 
-  /** An example idea, typed into the box the way a founder would type it. */
-  const typeIn = (idea: Idea) => {
-    if (typing.current) clearInterval(typing.current);
-    setPicked(idea);
-    setHint(null);
-    let n = 0;
-    typing.current = setInterval(() => {
-      n = Math.min(idea.line.length, n + 2);
-      setText(idea.line.slice(0, n));
-      if (n >= idea.line.length && typing.current) clearInterval(typing.current);
-    }, 14);
-  };
-
   const submit = () => {
+    // An example goes as written, even if it is still being typed out.
+    if (picked) return onRun(picked, picked.line);
     const sentence = text.trim();
     if (!sentence) return;
-    if (picked && picked.line === sentence) return onRun(picked, sentence);
     // Typed by hand: find the problem it is about among the ones this crowd has.
     const asked = new Set(words(sentence));
     let best: Idea | null = null;
     let bestScore = 0;
     for (const idea of ideas) {
       const pain = frame.pains.find((p) => p.id === idea.pain);
-      const score = new Set(words(`${idea.name} ${idea.line} ${pain?.name ?? ""} ${pain?.line ?? ""}`).filter((w) => asked.has(w))).size;
+      const score = new Set(words(`${idea.name} ${idea.topic} ${idea.line} ${pain?.name ?? ""} ${pain?.line ?? ""}`).filter((w) => asked.has(w))).size;
       if (score > bestScore) {
         best = idea;
         bestScore = score;
       }
     }
     if (best) return onRun(best, sentence);
-    setHint(`This demo knows five problems ${place} students have. With a language model connected, Verdict reads any idea. Try an example below.`);
+    setHint(`This demo covers five problems ${place} students have. With a language model connected, Verdict reads any idea. Pick one below.`);
   };
 
   return (
@@ -104,17 +123,53 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
               submit();
             }}
           >
-            <input value={text} onChange={(e) => (setText(e.target.value), setPicked(null), setHint(null))} placeholder="Describe a business idea in one sentence" aria-label="Your business idea" autoFocus />
-            <button className="go" type="submit" disabled={!text.trim()}>
-              Get the verdict
-            </button>
+            <label className="ask-label" htmlFor="idea">
+              Your idea, in one sentence
+            </label>
+            <div className="ask-box">
+              <textarea
+                id="idea"
+                ref={box}
+                rows={2}
+                value={text}
+                autoFocus
+                spellCheck={false}
+                placeholder="Describe a business idea"
+                onChange={(e) => {
+                  touched.current = true;
+                  stopTyping();
+                  setText(e.target.value);
+                  setPicked(null);
+                  setHint(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    submit();
+                  }
+                }}
+              />
+              <div className="ask-foot">
+                <button className="go" type="submit" disabled={!text.trim() && !picked}>
+                  Get the verdict <kbd>↵</kbd>
+                </button>
+              </div>
+            </div>
           </form>
           {hint ? <p className="problem">{hint}</p> : null}
           <div className="examples">
-            <span>Try an example:</span>
+            <span>Or test another idea:</span>
             {ideas.map((idea) => (
-              <button key={idea.id} className="example" aria-pressed={picked?.id === idea.id} onClick={() => typeIn(idea)}>
-                {idea.name}
+              <button
+                key={idea.id}
+                className="example"
+                aria-pressed={picked?.id === idea.id}
+                onClick={() => {
+                  touched.current = true;
+                  typeIn(idea);
+                }}
+              >
+                {idea.topic}
               </button>
             ))}
             <button className="example all" onClick={onCompare}>

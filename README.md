@@ -6,13 +6,17 @@ Verdict takes a business idea and tests it on 21,800 simulated customers, one fo
 
 Built at Entrepreneurs Durham Build Day 2, 28 November 2026.
 
-## Six decisions
+## Why
+
+Coding agents such as Claude Code and Codex will build any app you ask for. None of them tell you whether anyone wants it. Building is nearly free now, so the scarce thing is knowing what to build. Verdict does that part first, then builds.
+
+## Six steps
 
 You make the calls. All 21,800 simulated customers answer each one.
 
-1. **Price it.** Pick an idea and say what you would charge.
+1. **The idea.** One sentence. Verdict finds the problem behind it and who has it, then asks what you would charge.
 2. **Test and fix.** Everyone is offered it. You see how many would pay and why the rest walked away, then choose what to change: the price, how people pay, where it is advertised, or who it is for. The crowd answers each change at once.
-3. **Try every version.** Verdict tests all 1,820 versions of the idea on every person and shows its best next to yours, with the reasons for each difference. Some ideas are not worth building, and it says so.
+3. **The verdict.** Verdict tests all 1,820 versions of the idea on every person and says build it, or don't. It shows its best version next to yours, with the reason for each difference.
 4. **Build it.** The chosen version becomes a working business: a website, the product itself, a price, and an assistant that answers questions.
 5. **Run it.** A simulated first week. The business reports by voice, tests its own changes on the crowd, and asks you before it changes the live site.
 6. **Go global.** Pick a city. The idea is tested again on 6,000 simulated locals, with a local price and a local-language site.
@@ -21,17 +25,13 @@ You make the calls. All 21,800 simulated customers answer each one.
 
 ```bash
 npm install
-npm run dev
-```
-
-Open http://localhost:3000. For a presentation, the production build loads faster:
-
-```bash
 npm run build
 npm start
 ```
 
-Keys: 1 to 4 pick an option, right and left arrows move between steps. Add `?crowd=5000` to the link to run a smaller crowd on a slow laptop.
+Open http://localhost:3000. `npm run dev` also works, but loads more slowly.
+
+Keys: Enter presses the gold button, 1 to 4 pick an option, right and left arrows move between steps. Add `?crowd=5000` to the link to run a smaller crowd on a slow laptop.
 
 ## What is real, and what was prepared
 
@@ -45,7 +45,7 @@ Worked out live, every time:
 Prepared in advance (`lib/cassette.ts`, `lib/ideas.ts`):
 
 - The estimates behind the Durham crowd. They are estimates, not survey data.
-- The five example ideas, their website copy, and the example result each product returns.
+- The five example ideas, their website copy, and the example result each product returns. A sentence typed on the first screen is matched to one of the five by its words.
 - The three example cities.
 
 With a language model connected (`ANTHROPIC_API_KEY`, see `.env.example`), business copy is written on the spot and each product answers whatever is pasted into it. That path is written but was not exercised during the build day.

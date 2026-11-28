@@ -8,6 +8,8 @@ import type { Frame, Genome, Perk, Persona, PricingModel } from "./types";
 export type Idea = {
   id: string;
   name: string;
+  /** what it is about, in two or three words */
+  topic: string;
   /** the idea in one sentence */
   line: string;
   /** ids into the market frame */
@@ -22,6 +24,7 @@ export const IDEAS: Idea[] = [
   {
     id: "fineprint",
     name: "Fine Print",
+    topic: "Tenancy contracts",
     line: "An AI that reads your tenancy contract and tells you what not to sign.",
     pain: "tenancy",
     form: "check",
@@ -31,6 +34,7 @@ export const IDEAS: Idea[] = [
   {
     id: "squarely",
     name: "Squarely",
+    topic: "House bills",
     line: "An app that splits the house bills fairly and chases your housemates for you.",
     pain: "bills",
     form: "split",
@@ -40,6 +44,7 @@ export const IDEAS: Idea[] = [
   {
     id: "shortlist",
     name: "Shortlist",
+    topic: "Job applications",
     line: "An AI that rewrites your CV and cover letter for every job you apply to.",
     pain: "jobs",
     form: "draft",
@@ -49,6 +54,7 @@ export const IDEAS: Idea[] = [
   {
     id: "batch",
     name: "Batch",
+    topic: "Cheap dinners",
     line: "A week of cheap dinners planned around your budget and what's in the cupboard.",
     pain: "food",
     form: "plan",
@@ -58,6 +64,7 @@ export const IDEAS: Idea[] = [
   {
     id: "quorum",
     name: "Quorum",
+    topic: "Society admin",
     line: "Autopilot for student societies: sign-ups, budgets and reminders with no spreadsheet.",
     pain: "socadmin",
     form: "autopilot",

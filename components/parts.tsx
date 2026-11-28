@@ -23,9 +23,41 @@ export const storefrontUrl = (slug: string, loc?: string) => `/b?s=${encodeURICo
 /** A working storefront, shown at phone size. */
 export function Phone({ src, title }: { src: string; title: string }) {
   const [ref, size] = useSize<HTMLDivElement>();
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+  const mounted = size.w > 0;
+
+  // Until the page inside has drawn, the screen says what is opening, so it never sits blank.
+  useEffect(() => {
+    if (!mounted) return;
+    setReady(false);
+    const done = () => {
+      setReady(true);
+      clearInterval(check);
+    };
+    const check = setInterval(() => {
+      try {
+        if ((frame.current?.contentDocument?.body?.innerText ?? "").length > 40) done();
+      } catch {
+        done();
+      }
+    }, 120);
+    const giveUp = setTimeout(done, 15000);
+    return () => {
+      clearInterval(check);
+      clearTimeout(giveUp);
+    };
+  }, [src, mounted]);
+
   return (
     <div className="phone" ref={ref}>
-      {size.w ? <iframe src={src} title={title} style={{ transform: `scale(${size.w / 390})` }} /> : null}
+      {mounted ? <iframe ref={frame} src={src} title={title} style={{ transform: `scale(${size.w / 390})` }} /> : null}
+      {ready ? null : (
+        <div className="phone-wait">
+          <b>{title}</b>
+          <span>Opening</span>
+        </div>
+      )}
     </div>
   );
 }

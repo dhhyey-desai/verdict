@@ -476,7 +476,23 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
       const n = Number(e.key);
-      if (e.key === "ArrowRight") go(step + 1);
+      if (e.key === "Enter") {
+        // Enter does whatever the gold button says. A focused button already answers Enter itself.
+        if (e.repeat || (el && /^(BUTTON|A)$/.test(el.tagName))) return;
+        if (step === 1 && phase < 2) setPhase(2);
+        else if (step === 1) go(2);
+        else if (step === 2 && found) {
+          if (verdict.call === "drop") onHome();
+          else build(best.g);
+        } else if (step === 3 && business) go(4);
+        else if (step === 4) {
+          if (asked) void decide(true);
+          else if (call === "idle") {
+            if (log.length) go(5);
+            else void startCall();
+          }
+        }
+      } else if (e.key === "ArrowRight") go(step + 1);
       else if (e.key === "ArrowLeft") go(step - 1);
       else if (n >= 1 && n <= 4) {
         if (step === 0 && read) choosePrice(PRICES[n - 1]);
@@ -484,8 +500,16 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
         else if (step === 5 && CITIES[n - 1] && !cityState[CITIES[n - 1].id] && !cityBusy) void launchCity(CITIES[n - 1]);
       }
     };
+    // A mouse click leaves focus on the button it pressed; let go of it so the next Enter means the gold button.
+    const onClick = (e: MouseEvent) => {
+      if (e.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("click", onClick);
+    };
   });
 
   // ------------------------------------------------------------------------ panels
@@ -548,7 +572,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
     );
     foot = (
       <button className="go" onClick={() => setPhase(2)}>
-        Show the result
+        Show the result <kbd>↵</kbd>
       </button>
     );
   } else if (step === 1) {
@@ -593,7 +617,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
     );
     foot = (
       <button className="go" onClick={() => go(2)}>
-        Get the verdict
+        Get the verdict <kbd>↵</kbd>
       </button>
     );
   } else if (step === 2 && !found) {
@@ -703,7 +727,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
             </button>
           ) : null}
           <button className="go" onClick={() => build(best.g)}>
-            Build it
+            Build it <kbd>↵</kbd>
           </button>
         </>
       );
@@ -754,7 +778,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
     );
     foot = (
       <button className="go" disabled={!business} onClick={() => go(4)}>
-        Launch it
+        Launch it <kbd>↵</kbd>
       </button>
     );
   } else if (step === 4) {
@@ -791,7 +815,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
             {asked ? (
               <>
                 <button className="go" onClick={() => void decide(true)}>
-                  Approve
+                  Approve <kbd>↵</kbd>
                 </button>
                 <button className="ghost" onClick={() => void decide(false)}>
                   Not yet
@@ -799,7 +823,13 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
               </>
             ) : call === "idle" ? (
               <button className="go" onClick={() => void startCall()}>
-                {log.length ? "Call again" : "Answer the call"}
+                {log.length ? (
+                  "Call again"
+                ) : (
+                  <>
+                    Answer the call <kbd>↵</kbd>
+                  </>
+                )}
               </button>
             ) : (
               <div className="wave" data-live="true" aria-label="Speaking">
@@ -829,7 +859,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
     );
     foot = (
       <button className="go" onClick={() => go(5)}>
-        Take it abroad
+        Take it abroad {log.length && !asked && call === "idle" ? <kbd>↵</kbd> : null}
       </button>
     );
   } else {
