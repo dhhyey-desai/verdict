@@ -58,7 +58,7 @@ function genericSpec(frame: Frame, g: Genome): Spec {
       button: "Try it now",
       system: `You are ${g.name}, a service for ${who}. The customer's problem: ${pain.name}. In their words: "${pain.line}". Your job: ${form.does}. Give a concrete, useful result for the situation they describe, in plain language, using '## ' headings and '- ' bullets. Be specific; do not pad.`,
       resultTitle: "Your result",
-      sample: `## This business has no model connected\nCambrian generated ${g.name} from the simulation: its customer, its problem, its price and its pitch are all real outputs of the run.\n\nThe service itself needs a language model to answer. Add an API key and this box will return a live result for whatever you type above.`,
+      sample: `## This business has no model connected\nVerdict generated ${g.name} from the simulation: its customer, its problem, its price and its pitch are all real outputs of the run.\n\nThe service itself needs a language model to answer. Add an API key and this box will return a live result for whatever you type above.`,
     },
     staff: {
       name: "Alex",

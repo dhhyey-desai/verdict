@@ -11,7 +11,7 @@ import Home from "./Home";
 import { About } from "./parts";
 import Run from "./Run";
 
-type View = { name: "home" } | { name: "compare" } | { name: "run"; idea: Idea; step: number };
+type View = { name: "home" } | { name: "compare" } | { name: "run"; idea: Idea; step: number; sentence?: string };
 
 // Crowds are built once and kept outside React, so nothing ever builds one twice.
 const crowds = new Map<string, { people: Persona[]; cohort: Persona[] }>();
@@ -112,7 +112,7 @@ export default function App() {
   if (!people.length) {
     return (
       <div className="shell loading" aria-busy="true">
-        <div className="wordmark">Cambrian</div>
+        <div className="wordmark">Verdict</div>
         <p>Building {frame.size.toLocaleString("en-GB")} simulated customers</p>
       </div>
     );
@@ -128,6 +128,7 @@ export default function App() {
           people={people}
           cohort={cohort}
           idea={view.idea}
+          sentence={view.sentence ?? view.idea.line}
           searched={getSearch(view.idea)}
           startStep={view.step}
           onStep={onStep}
@@ -142,7 +143,7 @@ export default function App() {
     <div className="shell">
       <header className="bar">
         <button className="wordmark" onClick={() => open({ name: "home" })}>
-          Cambrian
+          Verdict
         </button>
         <span className="spacer" />
         <span className="tag">Customers are simulated</span>
@@ -150,7 +151,7 @@ export default function App() {
       </header>
       <main className="view">
         {view.name === "home" ? (
-          <Home frame={frame} people={people} ideas={IDEAS} preview={preview} onRun={(idea) => open({ name: "run", idea, step: 0 })} onCompare={() => open({ name: "compare" })} />
+          <Home frame={frame} people={people} ideas={IDEAS} preview={preview} onRun={(idea, sentence) => open({ name: "run", idea, step: 0, sentence })} onCompare={() => open({ name: "compare" })} />
         ) : (
           <Compare frame={frame} people={people} ideas={IDEAS} getSearch={getSearch} onOpen={(idea, step) => open({ name: "run", idea, step })} onHome={() => open({ name: "home" })} />
         )}

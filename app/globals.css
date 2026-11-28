@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Cambrian's look is a town at night. Every customer is a window; when they
+  Verdict's look is a town at night. Every customer is a window; when they
   buy, the light comes on. Night blue for the stage, one warm lamp colour that
   is only ever used for customers who pay and the money they bring, and two
   quieter colours for the reasons people say no.
@@ -1885,10 +1885,124 @@ kbd {
   animation: breathe 1.4s ease-in-out infinite;
 }
 
+/* ------------------------------------------------------- the idea
+   The first screen is a sentence in a box. The first step shows that
+   sentence back, and how Verdict read it. */
+
+.ask {
+  max-width: 720px;
+  margin-top: 30px;
+}
+.ask input {
+  padding: 17px 18px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+.ask .go {
+  padding: 0 26px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14.5px;
+  color: var(--faint);
+}
+.example {
+  padding: 7px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14.5px;
+  transition:
+    border-color 0.12s,
+    background-color 0.12s;
+}
+.example:hover,
+.example[aria-pressed="true"] {
+  border-color: var(--lamp);
+  background: var(--raise);
+}
+.example.all {
+  border-style: dashed;
+  color: var(--dim);
+}
+.home .how {
+  margin-top: 40px;
+}
+
+.stage-kicker {
+  font-size: 15px;
+  color: var(--faint);
+  margin: 0 0 14px;
+}
+.stage-idea p.stage-kicker {
+  font-size: 15px;
+  max-width: none;
+}
+.stage-sentence {
+  font-stretch: 108%;
+  font-weight: 800;
+  font-size: clamp(30px, 3.5vw, 50px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  max-width: 21ch;
+  min-height: 3.3em;
+}
+.caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.9em;
+  margin-left: 4px;
+  vertical-align: -0.08em;
+  background: var(--lamp);
+  animation: breathe 0.7s steps(2) infinite;
+}
+.stage-read {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+  max-width: 640px;
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.stage-read > div {
+  opacity: 0;
+  animation: rise 0.45s ease-out forwards;
+}
+.stage-read > div:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.stage-read > div:nth-child(3) {
+  animation-delay: 0.5s;
+}
+.stage-read > div:nth-child(4) {
+  animation-delay: 0.75s;
+}
+.stage-read dt {
+  font-size: 13.5px;
+  color: var(--faint);
+}
+.stage-read dd {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.stage-read > div:first-child dd,
+.stage-read > div:nth-child(2) dd {
+  color: var(--lamp);
+}
+
 /* ------------------------------------------------------------ storefront
    Every forged business renders through this one template, with its own
    palette supplied as custom properties. It is its own place, not a screen
-   of Cambrian, so it shares the type family and nothing else. */
+   of Verdict, so it shares the type family and nothing else. */
 
 .shop {
   --bg: #f1f4ec;
@@ -2153,5 +2267,7 @@ textarea.shop-input {
   pointer-events: auto;
   margin: 0 20px 18px auto;
 }
+
+
 
 

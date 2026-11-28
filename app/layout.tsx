@@ -22,8 +22,8 @@ const serif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Cambrian",
-  description: "Evolve business ideas against a simulated market, then build the survivors.",
+  title: "Verdict",
+  description: "One sentence in. A running business out. Test a business idea on 21,800 simulated customers, then build it.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

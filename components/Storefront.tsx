@@ -9,7 +9,7 @@ import { canListen, listen, speak, stopSpeaking } from "./voice";
 type Turn = { role: "user" | "assistant"; content: string };
 
 /**
- * The runtime for every business Cambrian forges. It knows nothing about any
+ * The runtime for every business Verdict forges. It knows nothing about any
  * particular business: the spec says what to show, what to ask the customer,
  * and how the service should answer.
  */
@@ -49,7 +49,7 @@ export default function Storefront() {
       <main className="shop">
         <div className="shop-wrap">
           <h1>This storefront isn&rsquo;t open.</h1>
-          <p className="shop-sub">{error} Forge the business again from Cambrian to reopen it.</p>
+          <p className="shop-sub">{error} Forge the business again from Verdict to reopen it.</p>
         </div>
       </main>
     );
@@ -253,7 +253,7 @@ export default function Storefront() {
         <footer>
           <p>{spec.disclaimer}</p>
           <p style={{ marginTop: 6 }}>
-            {spec.name} was built by Cambrian. Its price and pitch were chosen by testing them on simulated customers. This is a prototype.
+            {spec.name} was built by Verdict. Its price and pitch were chosen by testing them on simulated customers. This is a prototype.
           </p>
         </footer>
       </div>

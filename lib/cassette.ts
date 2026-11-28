@@ -1,6 +1,6 @@
 // The cassette: a hand-built market frame and hand-written business copy.
 //
-// With no model connected, Cambrian still runs end to end on this data. The
+// With no model connected, Verdict still runs end to end on this data. The
 // evolution and every customer decision are computed for real; what the
 // cassette replaces is only the part a language model would write.
 

@@ -35,7 +35,7 @@ import { canListen, listen, speak, stopSpeaking } from "./voice";
 import WorldMap, { type CityStatus } from "./WorldMap";
 
 // Every step is one decision. The names are what you do, not what you watch.
-export const STEPS = ["Price it", "Test and fix", "Try every version", "Build it", "Run it", "Go global"] as const;
+export const STEPS = ["The idea", "Test and fix", "The verdict", "Build it", "Run it", "Go global"] as const;
 const PRICES = [2.99, 5.99, 9.99, 14.99];
 
 const LOOKS: Record<number, Look> = {
@@ -79,6 +79,8 @@ type Props = {
   /** the same people, a quarter more sceptical: how a brand-new name is received */
   cohort: Persona[];
   idea: Idea;
+  /** the idea in the founder's own words, as typed on the first screen */
+  sentence: string;
   searched: Searched;
   startStep: number;
   onStep: (step: number) => void;
@@ -88,6 +90,22 @@ type Props = {
 
 type CityState = { status: CityStatus; pack?: LocalePack; buyers?: number; sample?: number; error?: string };
 type Move = { title: string; because: string; from: number; to: number };
+
+/** A sentence that types itself. It keeps its own clock, so only these few letters redraw on each tick. */
+function Typed({ text, done, onDone }: { text: string; done: boolean; onDone: () => void }) {
+  const [n, setN] = useState(done ? text.length : 0);
+  useEffect(() => {
+    if (n >= text.length) return onDone();
+    const t = setTimeout(() => setN((v) => Math.min(text.length, v + 2)), 18);
+    return () => clearTimeout(t);
+  }, [n, text, onDone]);
+  return (
+    <>
+      &ldquo;{text.slice(0, n)}
+      {n >= text.length ? <>&rdquo;</> : <i className="caret" />}
+    </>
+  );
+}
 
 /** The method, one click away, so the screen stays quiet until someone asks. */
 function Hood({ children }: { children: ReactNode }) {
@@ -103,7 +121,7 @@ function Hood({ children }: { children: ReactNode }) {
  * One idea, from a price to a running business. You make the calls; the
  * whole crowd answers each one.
  */
-export default function Run({ frame, people, cohort, idea, searched, startStep, onStep, onHome, onCompare }: Props) {
+export default function Run({ frame, people, cohort, idea, sentence, searched, startStep, onStep, onHome, onCompare }: Props) {
   const last = STEPS.length - 1;
   const initial = Math.max(0, Math.min(last, startStep));
   const guess = searched.start.g;
@@ -138,6 +156,9 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
   const [problem, setProblem] = useState<string | null>(null);
   const alive = useRef(true);
   const callId = useRef(0);
+  // The idea step: the sentence is typed out, then Verdict shows how it read it.
+  const [read, setRead] = useState(initial > 0);
+  const onRead = useCallback(() => setRead(true), []);
   const logEnd = useRef<HTMLDivElement | null>(null);
   const newest = useRef<HTMLElement | null>(null);
 
@@ -493,7 +514,9 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
     title = "What would you charge?";
     body = (
       <>
-        <p className="lede">Pick a price. Every student in {place} gets the offer.</p>
+        <p className="lede">
+          Verdict has read the idea. It needs one thing from you: a price. Every student in {place} then gets the offer.
+        </p>
         <div className="prices">
           {PRICES.map((p, i) => (
             <button key={p} className="choice price" onClick={() => choosePrice(p)}>
@@ -567,11 +590,11 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
     );
     foot = (
       <button className="go" onClick={() => go(2)}>
-        Let Cambrian try every version
+        Get the verdict
       </button>
     );
   } else if (step === 2 && !found) {
-    title = "Testing every version";
+    title = "Reaching a verdict";
     body = (
       <>
         <p className="lede">Every price, every way to pay, every audience, every place to advertise. Each one shown to all {num(crowd)} people.</p>
@@ -609,7 +632,7 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
       </>
     );
   } else if (step === 2) {
-    title = verdict.call === "drop" ? "Even the best version is too small" : beaten ? "It found a better version" : "You found the best version";
+    title = verdict.call === "drop" ? "Verdict: don\u2019t build it" : "Verdict: build it";
     body = (
       <>
         {beaten ? (
@@ -646,7 +669,7 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
           </ol>
         ) : null}
         <div className="verdict" data-call={verdict.call} ref={(el) => void (newest.current = el)}>
-          <b>{verdict.title}</b>
+          <b>{verdict.call === "drop" ? "Too small to be worth it" : beaten ? "The best version of the idea" : "Your version is the best one"}</b>
           <p>{verdict.reason}</p>
           {verdict.call === "build" ? <p className="small">At every UK university, at the same rate: about {money(frame, ukSales)}.</p> : null}
         </div>
@@ -892,7 +915,7 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
     <div className="run">
       <nav className="rail" aria-label="Steps">
         <button className="wordmark" onClick={onHome} title="All ideas">
-          Cambrian
+          Verdict
         </button>
         <span className="rail-idea">{idea.name}</span>
         <ol>
@@ -927,9 +950,32 @@ export default function Run({ frame, people, cohort, idea, searched, startStep, 
           )}
           {step === 0 ? (
             <div className="stage-idea">
-              <div className="huge">{idea.name}</div>
-              <p>{idea.line}</p>
-              <blockquote>&ldquo;{pain.line}&rdquo;</blockquote>
+              <p className="stage-kicker">The idea, as typed</p>
+              <div className="stage-sentence">
+                <Typed text={sentence} done={read} onDone={onRead} />
+              </div>
+              {read ? (
+                <dl className="stage-read">
+                  <div>
+                    <dt>Problem it solves</dt>
+                    <dd>{pain.name}</dd>
+                  </div>
+                  <div>
+                    <dt>Who has it</dt>
+                    <dd>
+                      {num(groupCounts.allHurt)} of {num(crowd)} students in {place}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>What gets built</dt>
+                    <dd>{frame.forms[guess.form].name}</dd>
+                  </div>
+                  <div>
+                    <dt>Working name</dt>
+                    <dd>{idea.name}</dd>
+                  </div>
+                </dl>
+              ) : null}
             </div>
           ) : null}
           {hero ? (

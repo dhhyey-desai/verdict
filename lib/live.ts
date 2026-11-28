@@ -1,4 +1,4 @@
-// What Cambrian asks a language model for, and the shapes it must answer in.
+// What Verdict asks a language model for, and the shapes it must answer in.
 // Server only. The model writes descriptions; the simulator in sim.ts makes
 // every decision, so nothing here needs to be fast.
 

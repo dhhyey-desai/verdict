@@ -62,7 +62,7 @@ export default function Compare({ frame, people, ideas, getSearch, onOpen, onHom
           </>
         )}
       </h1>
-      <p className="lede wide">Each idea starts as its founder described it. Cambrian tests every version and keeps the one customers choose. Some ideas should not be built at all, and it is cheaper to find that out here.</p>
+      <p className="lede wide">Each idea starts as its founder described it. Verdict tests every version and keeps the one customers choose. Some ideas should not be built at all, and it is cheaper to find that out here.</p>
       <div className="pair wide-pair">
         <div>
           <div className="big">

@@ -13,7 +13,7 @@ export const MODEL = process.env.CAMBRIAN_MODEL || "claude-opus-5-5";
 /**
  * True when credentials are present. The SDK can also pick up an `ant auth
  * login` profile with no environment variable set; set CAMBRIAN_LIVE=1 to
- * tell Cambrian to try in that case.
+ * tell Verdict to try in that case.
  */
 export function llmReady(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.CAMBRIAN_LIVE === "1");

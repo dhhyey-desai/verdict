@@ -1,8 +1,8 @@
-# Cambrian
+# Verdict
 
 One sentence in. A running business out.
 
-Cambrian takes a business idea and tests it on 21,800 simulated customers, one for every student in Durham. It finds the version of the idea they actually choose, builds that version into a working business, launches it, runs it, and relaunches it in other cities.
+Verdict takes a business idea and tests it on 21,800 simulated customers, one for every student in Durham. It finds the version of the idea they actually choose, builds that version into a working business, launches it, runs it, and relaunches it in other cities.
 
 Built at Entrepreneurs Durham Build Day 2, 28 November 2026.
 
@@ -12,7 +12,7 @@ You make the calls. All 21,800 simulated customers answer each one.
 
 1. **Price it.** Pick an idea and say what you would charge.
 2. **Test and fix.** Everyone is offered it. You see how many would pay and why the rest walked away, then choose what to change: the price, how people pay, where it is advertised, or who it is for. The crowd answers each change at once.
-3. **Try every version.** Cambrian tests all 1,820 versions of the idea on every person and shows its best next to yours, with the reasons for each difference. Some ideas are not worth building, and it says so.
+3. **Try every version.** Verdict tests all 1,820 versions of the idea on every person and shows its best next to yours, with the reasons for each difference. Some ideas are not worth building, and it says so.
 4. **Build it.** The chosen version becomes a working business: a website, the product itself, a price, and an assistant that answers questions.
 5. **Run it.** A simulated first week. The business reports by voice, tests its own changes on the crowd, and asks you before it changes the live site.
 6. **Go global.** Pick a city. The idea is tested again on 6,000 simulated locals, with a local price and a local-language site.
