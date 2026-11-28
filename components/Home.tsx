@@ -66,11 +66,7 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
     return () => window.removeEventListener("keydown", onKey);
   }, [intro, leaveIntro]);
 
-  // On the slide the crowd is the whole town at night; the lit windows are the customers.
-  const stars = useCallback(
-    (i: number): Look => (lit && preview && preview[i] === SAW.bought ? [255, 205, 96, 1, 1.8, 1] : [150, 162, 222, 0.2, 0.8, 0]),
-    [preview, lit],
-  );
+
 
   const stopTyping = () => {
     if (typing.current) clearInterval(typing.current);
@@ -141,16 +137,32 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
   if (intro) {
     return (
       <section className="intro" onClick={leaveIntro}>
-        <Crowd people={people} look={stars} stamp={lit ? "lit" : "dark"} gathered={false} tight label="A town of simulated customers at night" />
+        <div className="intro-crowd">
+          <Crowd people={people} look={look} stamp={lit ? "lit" : "plain"} gathered tight label="A crowd of simulated customers, with the ones who would pay lit up" />
+        </div>
         <div className="intro-text">
           <div className="wordmark">Verdict</div>
           <h1>
-            AI will build anything you ask.
-            <em>It won&rsquo;t tell you if anyone wants it.</em>
+            One sentence in.
+            <em>A running business out.</em>
           </h1>
           <p>
-            Verdict asks {people.length.toLocaleString("en-GB")} simulated customers first. Then it builds the business.
+            Describe a business idea. Verdict tests it on every customer in the market, tells you whether to build it, then builds it, launches it and runs it.
           </p>
+          <dl className="intro-stats">
+            <div>
+              <dd>{people.length.toLocaleString("en-GB")}</dd>
+              <dt>simulated customers, one for every student in {place}</dt>
+            </div>
+            <div>
+              <dd>1,820</dd>
+              <dt>versions of each idea, tested on all of them</dt>
+            </div>
+            <div>
+              <dd>6</dd>
+              <dt>steps from a sentence to a business abroad</dt>
+            </div>
+          </dl>
         </div>
         <div className="intro-foot">
           Start <kbd>↵</kbd>
@@ -163,7 +175,7 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
     <section className="home">
       <div className="hero">
         <div className="hero-text">
-          <h1 className="display">One sentence in. A running business out.</h1>
+          <h1 className="display">What&rsquo;s your idea?</h1>
           <p className="lede wide">
             Verdict tests your idea on {people.length.toLocaleString("en-GB")} simulated customers, tells you whether to build it, then builds it, launches it and runs it.
           </p>
