@@ -1885,6 +1885,27 @@ kbd {
   animation: breathe 1.4s ease-in-out infinite;
 }
 
+.jump.money {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.jump.money .big {
+  font-size: clamp(38px, 3.1vw, 46px);
+  white-space: nowrap;
+}
+.jump.money .jump-what {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+.jump-money {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.jump-money b {
+  color: var(--text);
+}
+
 /* ------------------------------------------------------- the idea
    The first screen is a sentence in a box. The first step shows that
    sentence back, and how Verdict read it. */
@@ -2267,6 +2288,7 @@ textarea.shop-input {
   pointer-events: auto;
   margin: 0 20px 18px auto;
 }
+
 
 
 

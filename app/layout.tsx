@@ -12,8 +12,8 @@ const archivo = Archivo({
   display: "swap",
 });
 
-// Businesses are treated as species, and species names are set in italic
-// serif, as they are in any natural history plate.
+// Things customers say are set in italic serif, so a quote never reads as
+// part of the interface.
 const serif = Source_Serif_4({
   subsets: ["latin"],
   style: ["italic", "normal"],

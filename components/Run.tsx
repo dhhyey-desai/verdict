@@ -479,7 +479,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
       if (e.key === "ArrowRight") go(step + 1);
       else if (e.key === "ArrowLeft") go(step - 1);
       else if (n >= 1 && n <= 4) {
-        if (step === 0) choosePrice(PRICES[n - 1]);
+        if (step === 0 && read) choosePrice(PRICES[n - 1]);
         else if (step === 1 && phase === 2 && choices[n - 1]) choose(choices[n - 1]);
         else if (step === 5 && CITIES[n - 1] && !cityState[CITIES[n - 1].id] && !cityBusy) void launchCity(CITIES[n - 1]);
       }
@@ -510,7 +510,10 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
   let body: ReactNode = null;
   let foot: ReactNode = null;
 
-  if (step === 0) {
+  if (step === 0 && !read) {
+    title = "Reading your idea";
+    body = <p className="lede">Finding the problem it solves, who has it in {place}, and what would have to be built.</p>;
+  } else if (step === 0) {
     title = "What would you charge?";
     body = (
       <>
@@ -636,16 +639,14 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
     body = (
       <>
         {beaten ? (
-          <div className="jump">
-            <span className="big">{num(mineV.buyers)}</span>
+          <div className="jump money">
+            <span className="big">{sales(mineV.value)}</span>
             <span className="jump-to">to</span>
             <span className="big lamp">
-              <CountUp value={best.buyers} from={mineV.buyers} />
+              <CountUp value={Math.max(0, acrossMarket(frame, best.value))} from={Math.max(0, acrossMarket(frame, mineV.value))} format={(n) => money(frame, n)} />
             </span>
             <span className="jump-what">
-              yours, then the best
-              <br />
-              of {num(searched.tested)} versions
+              Sales from one push: your version, then the best of {num(searched.tested)}.
             </span>
           </div>
         ) : (
@@ -653,6 +654,11 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
             All {num(searched.tested)} versions tested on all {num(crowd)} people. None beats yours: {terms(mine)}.
           </p>
         )}
+        {beaten ? (
+          <p className="jump-money">
+            Customers: {num(mineV.buyers)}, then <b>{num(best.buyers)}</b>.
+          </p>
+        ) : null}
         {gap.length ? (
           <ol className="changes">
             {gap.map((s, i) => (
@@ -663,7 +669,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
                     <span>{n.because}</span>
                   </div>
                 ))}
-                <em>{num(s.version.buyers)}</em>
+                <em>{sales(s.version.value)}</em>
               </li>
             ))}
           </ol>

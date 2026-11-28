@@ -72,7 +72,10 @@ export function About() {
           <b>Worked out live, every time</b>
           <p>Every simulated person, and every decision each of them makes. All 1,820 versions of each idea. The launch-week tests. The re-test in each city.</p>
           <b>Prepared in advance</b>
-          <p>The estimates behind the Durham crowd. The website words for these five ideas. The example result each product returns.</p>
+          <p>
+            The estimates behind the Durham crowd. Five problems: a typed idea is matched to one of them by its words. The website words for those five. The example result each product
+            returns.
+          </p>
           <b>With a language model connected</b>
           <p>Any market, any idea, and each product answers whatever you paste into it.</p>
           <button className="ghost small-btn" onClick={() => setOpen(false)}>
