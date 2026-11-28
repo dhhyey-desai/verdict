@@ -22,7 +22,11 @@ type Props = {
 const COMMON = new Set(["stude", "busin", "durha", "peopl", "every", "their", "about", "would", "which", "there", "other", "money", "thing", "helps", "makes"]);
 const words = (s: string) => (s.toLowerCase().match(/[a-z]{5,}/g) ?? []).map((w) => w.slice(0, 5)).filter((w) => !COMMON.has(w));
 
+// The opening slide shows once per page load, not every time you come back to this screen.
+let introSeen = false;
+
 export default function Home({ frame, people, ideas, preview, onRun, onCompare }: Props) {
+  const [intro, setIntro] = useState(() => !introSeen);
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<Idea | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -35,13 +39,38 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
   // The opening picture: the crowd, with the lights coming on and going off.
   useEffect(() => {
     if (!preview) return;
-    const first = setTimeout(() => setLit(true), 1600);
-    const loop = setInterval(() => setLit((l) => !l), 5200);
+    setLit(false);
+    const first = setTimeout(() => setLit(true), intro ? 1100 : 1600);
+    // On the slide the lights come on and stay on.
+    const loop = intro ? null : setInterval(() => setLit((l) => !l), 5200);
     return () => {
       clearTimeout(first);
-      clearInterval(loop);
+      if (loop) clearInterval(loop);
     };
-  }, [preview]);
+  }, [preview, intro]);
+
+  const leaveIntro = useCallback(() => {
+    introSeen = true;
+    setIntro(false);
+  }, []);
+
+  useEffect(() => {
+    if (!intro) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+        e.preventDefault();
+        leaveIntro();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [intro, leaveIntro]);
+
+  // On the slide the crowd is the whole town at night; the lit windows are the customers.
+  const stars = useCallback(
+    (i: number): Look => (lit && preview && preview[i] === SAW.bought ? [255, 205, 96, 1, 1.8, 1] : [150, 162, 222, 0.2, 0.8, 0]),
+    [preview, lit],
+  );
 
   const stopTyping = () => {
     if (typing.current) clearInterval(typing.current);
@@ -64,6 +93,7 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
 
   // Nobody should face an empty box: the page opens with an idea already being written.
   useEffect(() => {
+    if (intro) return;
     const start = setTimeout(() => {
       if (!touched.current) typeIn(ideas[0]);
     }, 450);
@@ -72,7 +102,7 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
       stopTyping();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [intro]);
 
   const look = useCallback(
     (i: number): Look => {
@@ -107,6 +137,27 @@ export default function Home({ frame, people, ideas, preview, onRun, onCompare }
     if (best) return onRun(best, sentence);
     setHint(`This demo covers five problems ${place} students have. With a language model connected, Verdict reads any idea. Pick one below.`);
   };
+
+  if (intro) {
+    return (
+      <section className="intro" onClick={leaveIntro}>
+        <Crowd people={people} look={stars} stamp={lit ? "lit" : "dark"} gathered={false} tight label="A town of simulated customers at night" />
+        <div className="intro-text">
+          <div className="wordmark">Verdict</div>
+          <h1>
+            AI will build anything you ask.
+            <em>It won&rsquo;t tell you if anyone wants it.</em>
+          </h1>
+          <p>
+            Verdict asks {people.length.toLocaleString("en-GB")} simulated customers first. Then it builds the business.
+          </p>
+        </div>
+        <div className="intro-foot">
+          Start <kbd>↵</kbd>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="home">

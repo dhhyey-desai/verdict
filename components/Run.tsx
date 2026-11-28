@@ -36,7 +36,6 @@ import WorldMap, { type CityStatus } from "./WorldMap";
 
 // Every step is one decision. The names are what you do, not what you watch.
 export const STEPS = ["The idea", "Test and fix", "The verdict", "Build it", "Run it", "Go global"] as const;
-const PRICES = [2.99, 5.99, 9.99, 14.99];
 
 const LOOKS: Record<number, Look> = {
   [SAW.never]: [112, 124, 184, 0.13, 0.75, 0],
@@ -495,7 +494,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
       } else if (e.key === "ArrowRight") go(step + 1);
       else if (e.key === "ArrowLeft") go(step - 1);
       else if (n >= 1 && n <= 4) {
-        if (step === 0 && read) choosePrice(PRICES[n - 1]);
+        if (step === 0 && read) choosePrice(idea.prices[n - 1]);
         else if (step === 1 && phase === 2 && choices[n - 1]) choose(choices[n - 1]);
         else if (step === 5 && CITIES[n - 1] && !cityState[CITIES[n - 1].id] && !cityBusy) void launchCity(CITIES[n - 1]);
       }
@@ -528,7 +527,7 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
   const gridTotal = searched.grid.length * frame.ladder.length;
   const price = business ? priceCopy(business.spec, business.currency, business.gene.price, business.gene.model) : null;
   const ukSales = Math.round((verdict.sales * UK_STUDENTS) / frame.size / 1000) * 1000;
-  const terms = (g: Genome) => `${money(frame, g.price)}, ${PAY_PLAIN[g.model]}`;
+  const terms = (g: Genome) => `${money(frame, g.price)} ${idea.unit}, ${PAY_PLAIN[g.model]}`;
 
   let title: ReactNode = null;
   let body: ReactNode = null;
@@ -542,19 +541,32 @@ export default function Run({ frame, people, cohort, idea, sentence, searched, s
     body = (
       <>
         <p className="lede">
-          Verdict has read the idea. It needs one thing from you: a price. Every student in {place} then gets the offer.
+          The sentence gave Verdict the problem, the customer and the product. The price is the one thing it can&rsquo;t read, and the guess founders most often get wrong.
         </p>
         <div className="prices">
-          {PRICES.map((p, i) => (
+          {idea.prices.map((p, i) => (
             <button key={p} className="choice price" onClick={() => choosePrice(p)}>
               <kbd>{i + 1}</kbd>
               <b>{money(frame, p)}</b>
+              <span>{idea.unit}</span>
             </button>
           ))}
         </div>
-        <p className="small">
-          To start with: {PAY_PLAIN[guess.model]}, advertised on {frame.channels[guess.channel].name.toLowerCase()}, aimed at everyone. You can change all of that after the first test.
-        </p>
+        <dl className="plan">
+          <dt>Everything else starts at the obvious choice. You test and change it next.</dt>
+          <div>
+            <dt>How people pay</dt>
+            <dd>{PAY_PLAIN[guess.model]}, up front</dd>
+          </div>
+          <div>
+            <dt>Advertised</dt>
+            <dd>{frame.channels[guess.channel].name.toLowerCase()}</dd>
+          </div>
+          <div>
+            <dt>Aimed at</dt>
+            <dd>every student in {place}</dd>
+          </div>
+        </dl>
       </>
     );
   } else if (step === 1 && phase < 2) {

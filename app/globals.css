@@ -1939,6 +1939,108 @@ kbd {
   color: var(--text);
 }
 
+/* ------------------------------------------------------- the opening slide
+   One claim, over the whole town at night. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-items: center;
+  background: var(--night);
+  cursor: pointer;
+  overflow: hidden;
+}
+.intro-text {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  padding: 0 7vw;
+}
+.intro-text::before {
+  content: "";
+  position: absolute;
+  inset: -22% -4%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(6, 9, 26, 0.94), rgba(6, 9, 26, 0.72) 62%, transparent);
+}
+.intro .wordmark {
+  margin-bottom: 30px;
+  font-size: 22px;
+  color: var(--lamp);
+}
+.intro h1 {
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: clamp(42px, 6vw, 92px);
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  animation: rise 0.7s ease-out both;
+}
+.intro h1 em {
+  display: block;
+  font-style: normal;
+  color: var(--lamp);
+  animation: rise 0.7s ease-out 0.9s both;
+}
+.intro p {
+  margin-top: 30px;
+  font-size: clamp(18px, 1.75vw, 27px);
+  color: var(--dim);
+  animation: rise 0.7s ease-out 1.8s both;
+}
+.intro-foot {
+  position: absolute;
+  right: 34px;
+  bottom: 28px;
+  z-index: 1;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+.choice.price {
+  grid-template-columns: 22px 1fr;
+  row-gap: 2px;
+  padding: 18px 18px 16px;
+}
+.choice.price kbd {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.choice.price span {
+  grid-column: 2;
+  font-size: 13.5px;
+  color: var(--dim);
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.plan > dt {
+  margin-bottom: 4px;
+  color: var(--faint);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.plan > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.plan > div dt {
+  color: var(--dim);
+}
+.plan > div dd {
+  font-weight: 600;
+  text-align: right;
+}
+
 /* ------------------------------------------------------- the idea
    The first screen is a sentence in a box. The first step shows that
    sentence back, and how Verdict read it. */

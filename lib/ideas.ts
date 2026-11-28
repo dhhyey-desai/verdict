@@ -12,6 +12,10 @@ export type Idea = {
   topic: string;
   /** the idea in one sentence */
   line: string;
+  /** what one price buys, as it reads after the number */
+  unit: string;
+  /** four prices a founder might plausibly guess, all on the market's price ladder */
+  prices: [number, number, number, number];
   /** ids into the market frame */
   pain: string;
   form: string;
@@ -25,6 +29,8 @@ export const IDEAS: Idea[] = [
     id: "fineprint",
     name: "Fine Print",
     topic: "Tenancy contracts",
+    unit: "per check",
+    prices: [2.99, 5.99, 9.99, 14.99],
     line: "An AI that reads your tenancy contract and tells you what not to sign.",
     pain: "tenancy",
     form: "check",
@@ -35,6 +41,8 @@ export const IDEAS: Idea[] = [
     id: "squarely",
     name: "Squarely",
     topic: "House bills",
+    unit: "a month, per house",
+    prices: [1.99, 4.99, 9.99, 14.99],
     line: "An app that splits the house bills fairly and chases your housemates for you.",
     pain: "bills",
     form: "split",
@@ -45,6 +53,8 @@ export const IDEAS: Idea[] = [
     id: "shortlist",
     name: "Shortlist",
     topic: "Job applications",
+    unit: "a month",
+    prices: [3.99, 6.99, 11.99, 14.99],
     line: "An AI that rewrites your CV and cover letter for every job you apply to.",
     pain: "jobs",
     form: "draft",
@@ -55,6 +65,8 @@ export const IDEAS: Idea[] = [
     id: "batch",
     name: "Batch",
     topic: "Cheap dinners",
+    unit: "a month",
+    prices: [1.99, 3.99, 7.99, 11.99],
     line: "A week of cheap dinners planned around your budget and what's in the cupboard.",
     pain: "food",
     form: "plan",
@@ -65,6 +77,8 @@ export const IDEAS: Idea[] = [
     id: "quorum",
     name: "Quorum",
     topic: "Society admin",
+    unit: "a month, per society",
+    prices: [2.49, 5.99, 11.99, 14.99],
     line: "Autopilot for student societies: sign-ups, budgets and reminders with no spreadsheet.",
     pain: "socadmin",
     form: "autopilot",
